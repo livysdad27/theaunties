@@ -13,16 +13,10 @@ class Settings(BaseSettings):
 
     # LLM API Keys
     gemini_api_key: str = "stub"
-    anthropic_api_key: str = "stub"
 
     # Web Search
     web_search_api_key: str = "stub"
     web_search_provider: str = "brave"
-
-    # Google Drive
-    google_drive_credentials_path: str = "./credentials.json"
-    google_drive_folder_id: str = ""
-    user_email: str = ""
 
     # Scheduling
     default_schedule: str = "0 6 * * *"
@@ -31,8 +25,7 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
 
     # Models
-    llm_discovery_model: str = "gemini-3.1-pro-preview"
-    llm_synthesis_model: str = "claude-sonnet-4-6"
+    llm_model: str = "gemini-3.1-pro-preview"
 
     # Development
     use_stubs: bool = True

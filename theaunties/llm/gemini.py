@@ -27,24 +27,49 @@ class GeminiStubClient:
         max_tokens: int = 4096,
     ) -> LLMResponse:
         # Return different canned responses based on prompt content
-        if "source" in prompt.lower() or "discover" in prompt.lower():
+        lower = prompt.lower()
+        if "source" in lower or "discover" in lower:
             text = (
                 "Based on the topic, here are potential data sources:\n"
                 "1. https://api.weather.gov - National Weather Service API (free, no auth)\n"
                 "2. https://waterservices.usgs.gov/nwis - USGS Water Services (free, no auth)\n"
                 "3. https://api.open-meteo.com/v1/forecast - Open-Meteo weather API (free, no auth)\n"
             )
-        elif "analy" in prompt.lower() or "change" in prompt.lower():
+        elif "analy" in lower or "change" in lower:
             text = (
                 "Analysis of collected data:\n"
                 "- Water temperature increased from 62F to 65F (notable change)\n"
                 "- Wind speed decreased from 15mph to 8mph (favorable)\n"
                 "- No significant changes in water level\n"
             )
+        elif "synthesize" in lower or "summary" in lower or "document" in lower:
+            text = (
+                "## Summary\n"
+                "Conditions at Lake Travis remain favorable for fishing. "
+                "Water temperature has risen slightly to 65F, and wind speeds have decreased.\n\n"
+                "## What Changed\n"
+                "- Water temperature: 62F → 65F (Source: USGS Water Services)\n"
+                "- Wind speed: 15mph → 8mph (Source: NWS API)\n\n"
+                "## Detailed Findings\n"
+                "Water temperature data from USGS Water Services shows a 3-degree increase "
+                "over the past 24 hours [source: waterservices.usgs.gov].\n"
+            )
+        elif "chat" in lower or "question" in lower:
+            text = (
+                "I'm tracking fishing conditions at Lake Travis for you. "
+                "Currently monitoring water temperature, wind speed, and water levels "
+                "from 3 data sources. Would you like me to adjust what I'm tracking?"
+            )
+        elif "topic" in lower and ("parse" in lower or "intent" in lower):
+            text = (
+                '{"name": "Lake Travis Fishing Conditions", '
+                '"description": "Monitor fishing conditions at Lake Travis including weather, water temperature, and water levels", '
+                '"key_aspects": ["water temperature", "wind speed", "water level", "weather forecast"]}'
+            )
         else:
             text = (
-                "Here is a summary of the gathered information:\n"
-                "The data shows stable conditions with minor variations in the monitored parameters.\n"
+                "Based on the available data, here is my analysis:\n"
+                "The monitored conditions show expected patterns with no significant anomalies.\n"
             )
 
         return LLMResponse(

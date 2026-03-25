@@ -10,17 +10,13 @@ from theaunties.agent.discovery import (
     WebSearchStub,
     is_safe_url,
 )
-from theaunties.llm.claude import ClaudeStubClient
 from theaunties.llm.gemini import GeminiStubClient
 from theaunties.llm.router import LLMRouter
 
 
 @pytest.fixture
 def llm_router():
-    return LLMRouter(
-        gemini_client=GeminiStubClient(),
-        claude_client=ClaudeStubClient(),
-    )
+    return LLMRouter(gemini_client=GeminiStubClient())
 
 
 @pytest.fixture

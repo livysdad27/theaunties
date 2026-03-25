@@ -2,7 +2,6 @@
 
 import pytest
 
-from theaunties.llm.claude import ClaudeStubClient
 from theaunties.llm.gemini import GeminiStubClient
 from theaunties.llm.router import LLMResponse, LLMRouter, TaskType
 
@@ -13,13 +12,8 @@ def gemini_stub():
 
 
 @pytest.fixture
-def claude_stub():
-    return ClaudeStubClient()
-
-
-@pytest.fixture
-def router(gemini_stub, claude_stub):
-    return LLMRouter(gemini_client=gemini_stub, claude_client=claude_stub)
+def router(gemini_stub):
+    return LLMRouter(gemini_client=gemini_stub)
 
 
 class TestLLMResponse:
@@ -54,31 +48,31 @@ class TestRouting:
         assert response.model == gemini_stub.model_name
 
     @pytest.mark.asyncio
-    async def test_synthesis_routes_to_claude(self, router, claude_stub):
-        """Synthesis tasks should route to Claude."""
+    async def test_synthesis_routes_to_gemini(self, router, gemini_stub):
+        """Synthesis tasks should route to Gemini."""
         response = await router.complete(
             prompt="Synthesize a summary document from this data",
             task_type=TaskType.SYNTHESIS,
         )
-        assert response.model == claude_stub.model_name
+        assert response.model == gemini_stub.model_name
 
     @pytest.mark.asyncio
-    async def test_chat_routes_to_claude(self, router, claude_stub):
-        """Chat tasks should route to Claude."""
+    async def test_chat_routes_to_gemini(self, router, gemini_stub):
+        """Chat tasks should route to Gemini."""
         response = await router.complete(
             prompt="The user has a chat question about their topic",
             task_type=TaskType.CHAT,
         )
-        assert response.model == claude_stub.model_name
+        assert response.model == gemini_stub.model_name
 
     @pytest.mark.asyncio
-    async def test_topic_parsing_routes_to_claude(self, router, claude_stub):
-        """Topic parsing tasks should route to Claude."""
+    async def test_topic_parsing_routes_to_gemini(self, router, gemini_stub):
+        """Topic parsing tasks should route to Gemini."""
         response = await router.complete(
             prompt="Parse the user's topic intent from this message",
             task_type=TaskType.TOPIC_PARSING,
         )
-        assert response.model == claude_stub.model_name
+        assert response.model == gemini_stub.model_name
 
 
 class TestCallLogging:
@@ -97,13 +91,13 @@ class TestCallLogging:
 
     @pytest.mark.asyncio
     async def test_log_tracks_model(self, router):
-        """Log should record which model was used."""
+        """Log should record the model used."""
         await router.complete(prompt="test", task_type=TaskType.DISCOVERY)
         await router.complete(prompt="test", task_type=TaskType.SYNTHESIS)
 
         assert len(router.call_log) == 2
         assert router.call_log[0].model == "gemini-3.1-pro-preview"
-        assert router.call_log[1].model == "claude-sonnet-4-6"
+        assert router.call_log[1].model == "gemini-3.1-pro-preview"
 
     @pytest.mark.asyncio
     async def test_log_truncates_long_prompts(self, router):
@@ -125,15 +119,15 @@ class TestStubResponses:
         assert response.output_tokens > 0
 
     @pytest.mark.asyncio
-    async def test_claude_synthesis_response(self, claude_stub):
-        """Claude stub should return structured doc for synthesis prompts."""
-        response = await claude_stub.complete(prompt="Synthesize a summary document")
+    async def test_gemini_synthesis_response(self, gemini_stub):
+        """Gemini stub should return structured doc for synthesis prompts."""
+        response = await gemini_stub.complete(prompt="Synthesize a summary document")
         assert "## Summary" in response.text
 
     @pytest.mark.asyncio
-    async def test_claude_topic_parsing_response(self, claude_stub):
-        """Claude stub should return JSON for topic parsing prompts."""
-        response = await claude_stub.complete(prompt="Parse the topic intent from this")
+    async def test_gemini_topic_parsing_response(self, gemini_stub):
+        """Gemini stub should return JSON for topic parsing prompts."""
+        response = await gemini_stub.complete(prompt="Parse the topic intent from this")
         assert "name" in response.text
 
     @pytest.mark.asyncio

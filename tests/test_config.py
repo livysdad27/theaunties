@@ -10,21 +10,18 @@ class TestSettings:
         """Settings should have sensible defaults."""
         s = Settings(
             gemini_api_key="test",
-            anthropic_api_key="test",
             web_search_api_key="test",
         )
         assert s.use_stubs is True
         assert s.default_schedule == "0 6 * * *"
         assert s.log_level == "INFO"
-        assert s.llm_discovery_model == "gemini-3.1-pro-preview"
-        assert s.llm_synthesis_model == "claude-sonnet-4-6"
+        assert s.llm_model == "gemini-3.1-pro-preview"
         assert s.web_search_provider == "brave"
 
     def test_data_paths_are_path_objects(self):
         """Data directory settings should be Path objects."""
         s = Settings(
             gemini_api_key="test",
-            anthropic_api_key="test",
             web_search_api_key="test",
         )
         assert isinstance(s.data_dir, Path)
@@ -36,7 +33,6 @@ class TestSettings:
         """get_settings should accept keyword overrides."""
         s = get_settings(
             gemini_api_key="override-key",
-            anthropic_api_key="test",
             web_search_api_key="test",
             log_level="DEBUG",
         )
@@ -47,7 +43,6 @@ class TestSettings:
         """USE_STUBS should default to True for development."""
         s = Settings(
             gemini_api_key="test",
-            anthropic_api_key="test",
             web_search_api_key="test",
         )
         assert s.use_stubs is True

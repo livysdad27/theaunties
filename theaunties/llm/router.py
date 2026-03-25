@@ -10,12 +10,12 @@ logger = logging.getLogger(__name__)
 
 
 class TaskType(str, Enum):
-    """Task types that determine which LLM to use."""
-    DISCOVERY = "discovery"       # Source brainstorming, URL extraction → Gemini
-    DATA_ANALYSIS = "data_analysis"  # Large-context raw data analysis → Gemini
-    SYNTHESIS = "synthesis"       # Doc writing, research summary → Claude
-    CHAT = "chat"                 # User conversation → Claude
-    TOPIC_PARSING = "topic_parsing"  # Parse user intent → Claude
+    """Task types for LLM routing."""
+    DISCOVERY = "discovery"       # Source brainstorming, URL extraction
+    DATA_ANALYSIS = "data_analysis"  # Large-context raw data analysis
+    SYNTHESIS = "synthesis"       # Doc writing, research summary
+    CHAT = "chat"                 # User conversation
+    TOPIC_PARSING = "topic_parsing"  # Parse user intent
 
 
 @dataclass
@@ -56,25 +56,15 @@ class LLMClient(Protocol):
     ) -> LLMResponse: ...
 
 
-# Task type to model routing
-_GEMINI_TASKS = {TaskType.DISCOVERY, TaskType.DATA_ANALYSIS}
-_CLAUDE_TASKS = {TaskType.SYNTHESIS, TaskType.CHAT, TaskType.TOPIC_PARSING}
-
-
 class LLMRouter:
-    """Routes LLM tasks to the appropriate model client."""
+    """Routes all LLM tasks to Gemini."""
 
-    def __init__(self, gemini_client: LLMClient, claude_client: LLMClient):
+    def __init__(self, gemini_client: LLMClient):
         self._gemini = gemini_client
-        self._claude = claude_client
         self._call_log: list[LLMCallLog] = []
 
     def _get_client(self, task_type: TaskType) -> LLMClient:
-        if task_type in _GEMINI_TASKS:
-            return self._gemini
-        if task_type in _CLAUDE_TASKS:
-            return self._claude
-        raise ValueError(f"Unknown task type: {task_type}")
+        return self._gemini
 
     async def complete(
         self,

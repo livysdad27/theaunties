@@ -54,12 +54,8 @@ cp .env.example .env
 
 | Variable | Purpose | Required |
 |----------|---------|----------|
-| `GEMINI_API_KEY` | Google Gemini API for source discovery | For production |
-| `ANTHROPIC_API_KEY` | Anthropic Claude API for synthesis | For production |
+| `GEMINI_API_KEY` | Google Gemini API for all LLM tasks | For production |
 | `WEB_SEARCH_API_KEY` | Brave Search API for finding data sources | For production |
-| `GOOGLE_DRIVE_CREDENTIALS_PATH` | Service account JSON for doc delivery | For production |
-| `GOOGLE_DRIVE_FOLDER_ID` | Target Drive folder for daily docs | For production |
-| `USER_EMAIL` | Email to share docs with | For production |
 | `USE_STUBS` | Set `true` to run with canned responses (no API keys needed) | No (default: `true`) |
 
 ### Run
@@ -138,11 +134,10 @@ theaunties/
 │   │   ├── analyzer.py      # Change detection + data analysis
 │   │   └── context.py       # Per-topic context manager
 │   ├── llm/
-│   │   ├── router.py        # LLM routing (Gemini for discovery, Claude for synthesis)
-│   │   ├── gemini.py        # Gemini client (stub + real)
-│   │   └── claude.py        # Claude client (stub + real)
+│   │   ├── router.py        # LLM routing (all tasks → Gemini)
+│   │   └── gemini.py        # Gemini client (stub + real)
 │   ├── output/
-│   │   └── gdrive.py        # Doc generator (local Markdown + Google Drive)
+│   │   └── gdrive.py        # Doc generator (local Markdown)
 │   ├── chat/
 │   │   ├── handler.py       # Chat message routing + topic lifecycle
 │   │   └── cli.py           # Rich terminal client
@@ -187,13 +182,11 @@ Every claim in the daily doc must be traceable to a real data source:
 
 **MVP (v0.1)** — Single agent, single topic, daily output, chat-based setup.
 
-Running with **stub implementations** for LLM clients, web search, and Google Drive. The full pipeline works end-to-end with canned responses. To go live:
+All production implementations are complete. To go live:
 
-1. Implement real Gemini client in `llm/gemini.py`
-2. Implement real Claude client in `llm/claude.py`
-3. Implement Google Drive doc generator in `output/gdrive.py`
-4. Add a real web search client (Brave Search API)
-5. Set `USE_STUBS=false` in `.env`
+1. Set `GEMINI_API_KEY` to your Google Gemini API key
+2. Set `WEB_SEARCH_API_KEY` to your Brave Search API key
+3. Set `USE_STUBS=false` in `.env`
 
 ## Tech Stack
 

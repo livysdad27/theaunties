@@ -39,7 +39,6 @@ def test_app(tmp_path):
     """Create a test FastAPI app with in-memory DB and mock scheduler."""
     settings = Settings(
         gemini_api_key="test",
-        anthropic_api_key="test",
         web_search_api_key="test",
         use_stubs=True,
         data_dir=tmp_path,

@@ -45,7 +45,6 @@ def test_settings(tmp_data_dir: Path) -> Settings:
     """Create test settings with temporary paths and stubs enabled."""
     return Settings(
         gemini_api_key="test-gemini-key",
-        anthropic_api_key="test-anthropic-key",
         web_search_api_key="test-search-key",
         use_stubs=True,
         data_dir=tmp_data_dir,

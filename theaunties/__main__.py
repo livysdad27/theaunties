@@ -28,7 +28,6 @@ def chat_cmd():
     from theaunties.chat.cli import ChatCLI
     from theaunties.chat.handler import ChatHandler
     from theaunties.db.database import get_engine, get_session_factory, init_db
-    from theaunties.llm.claude import ClaudeStubClient
     from theaunties.llm.gemini import GeminiStubClient
     from theaunties.llm.router import LLMRouter
 
@@ -37,15 +36,12 @@ def chat_cmd():
     session = get_session_factory(engine)()
 
     if settings.use_stubs:
-        gemini = GeminiStubClient(model=settings.llm_discovery_model)
-        claude = ClaudeStubClient(model=settings.llm_synthesis_model)
+        gemini = GeminiStubClient(model=settings.llm_model)
     else:
         from theaunties.llm.gemini import GeminiClient
-        from theaunties.llm.claude import ClaudeClient
-        gemini = GeminiClient(api_key=settings.gemini_api_key, model=settings.llm_discovery_model)
-        claude = ClaudeClient(api_key=settings.anthropic_api_key, model=settings.llm_synthesis_model)
+        gemini = GeminiClient(api_key=settings.gemini_api_key, model=settings.llm_model)
 
-    llm_router = LLMRouter(gemini_client=gemini, claude_client=claude)
+    llm_router = LLMRouter(gemini_client=gemini)
     context_mgr = ContextManager(context_dir=settings.context_dir)
     handler = ChatHandler(llm_router=llm_router, context_manager=context_mgr, db_session=session)
     cli_app = ChatCLI(handler=handler)

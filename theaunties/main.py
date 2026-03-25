@@ -19,10 +19,9 @@ from theaunties.chat.handler import ChatHandler
 from theaunties.config import get_settings
 from theaunties.db.database import get_engine, get_session_factory, init_db
 from theaunties.db.models import Run, Source, Topic
-from theaunties.llm.claude import ClaudeStubClient
 from theaunties.llm.gemini import GeminiStubClient
 from theaunties.llm.router import LLMRouter
-from theaunties.output.gdrive import GoogleDriveDocGenerator, LocalDocGenerator
+from theaunties.output.gdrive import LocalDocGenerator
 from theaunties.scheduler.manager import SchedulerManager
 
 logger = logging.getLogger(__name__)
@@ -42,15 +41,12 @@ def _build_components(settings=None):
 
     # LLM
     if settings.use_stubs:
-        gemini = GeminiStubClient(model=settings.llm_discovery_model)
-        claude = ClaudeStubClient(model=settings.llm_synthesis_model)
+        gemini = GeminiStubClient(model=settings.llm_model)
     else:
         from theaunties.llm.gemini import GeminiClient
-        from theaunties.llm.claude import ClaudeClient
-        gemini = GeminiClient(api_key=settings.gemini_api_key, model=settings.llm_discovery_model)
-        claude = ClaudeClient(api_key=settings.anthropic_api_key, model=settings.llm_synthesis_model)
+        gemini = GeminiClient(api_key=settings.gemini_api_key, model=settings.llm_model)
 
-    llm_router = LLMRouter(gemini_client=gemini, claude_client=claude)
+    llm_router = LLMRouter(gemini_client=gemini)
 
     # Agent components
     http_client = httpx.AsyncClient(timeout=15.0)
@@ -65,16 +61,8 @@ def _build_components(settings=None):
     analyzer = Analyzer(llm_router=llm_router)
     context_mgr = ContextManager(context_dir=settings.context_dir)
 
-    # Doc generator: Google Drive for production, local Markdown for dev/test
-    if not settings.use_stubs and settings.google_drive_folder_id:
-        doc_gen = GoogleDriveDocGenerator(
-            credentials_path=settings.google_drive_credentials_path,
-            folder_id=settings.google_drive_folder_id,
-            user_email=settings.user_email,
-        )
-        logger.info("Using Google Drive doc generator (folder: %s)", settings.google_drive_folder_id)
-    else:
-        doc_gen = LocalDocGenerator(docs_dir=settings.docs_dir)
+    # Doc generator: local Markdown files
+    doc_gen = LocalDocGenerator(docs_dir=settings.docs_dir)
 
     return {
         "settings": settings,

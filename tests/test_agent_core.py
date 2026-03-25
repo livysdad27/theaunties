@@ -11,7 +11,6 @@ from theaunties.agent.context import ContextManager
 from theaunties.agent.core import ResearchAgent
 from theaunties.agent.discovery import SourceDiscovery, WebSearchStub
 from theaunties.db.models import Run, Source, Topic
-from theaunties.llm.claude import ClaudeStubClient
 from theaunties.llm.gemini import GeminiStubClient
 from theaunties.llm.router import LLMRouter
 from theaunties.output.gdrive import LocalDocGenerator
@@ -19,10 +18,7 @@ from theaunties.output.gdrive import LocalDocGenerator
 
 @pytest.fixture
 def llm_router():
-    return LLMRouter(
-        gemini_client=GeminiStubClient(),
-        claude_client=ClaudeStubClient(),
-    )
+    return LLMRouter(gemini_client=GeminiStubClient())
 
 
 @pytest.fixture
